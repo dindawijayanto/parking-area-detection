@@ -1,0 +1,121 @@
+{
+  "pcd_config": {
+    "gray_world": true,
+    "hist_match": true,
+    "median": true,
+    "v_close": true,
+    "p": 6,
+    "median_k": 5,
+    "close_k": 5
+  },
+  "models": [
+    {
+      "mIoU": 0.8504,
+      "IoU_Floor": 0.7916,
+      "IoU_Motor": 0.9091,
+      "Afternoon_mIoU": 0.8702,
+      "Dusk_mIoU": 0.8187,
+      "Morning_mIoU": 0.8463,
+      "BEV_MAE": 3.08,
+      "Dusk_BEV_MAE": 2.67,
+      "Infer_ms": 492.9,
+      "thr": 0.6,
+      "per_video": {
+        "20261104_afternoon_dinda": {
+          "mIoU": 0.8702,
+          "IoU_Floor": 0.8271,
+          "IoU_Motor": 0.9134,
+          "BEV_MAE": 5.44
+        },
+        "20261104_evening_keiza": {
+          "mIoU": 0.8187,
+          "IoU_Floor": 0.7484,
+          "IoU_Motor": 0.889,
+          "BEV_MAE": 2.67
+        },
+        "20261112_morning_keiza": {
+          "mIoU": 0.8463,
+          "IoU_Floor": 0.7763,
+          "IoU_Motor": 0.9163,
+          "BEV_MAE": 0.88
+        }
+      },
+      "Model": "DL+PCD Dinda: Ensemble (SegFormer + LRASPP)",
+      "Val_mIoU": 0.8785,
+      "w_segformer": 0.65,
+      "Size_MB": 26.71
+    },
+    {
+      "mIoU": 0.8438,
+      "IoU_Floor": 0.7834,
+      "IoU_Motor": 0.9043,
+      "Afternoon_mIoU": 0.8586,
+      "Dusk_mIoU": 0.8154,
+      "Morning_mIoU": 0.8435,
+      "BEV_MAE": 3.31,
+      "Dusk_BEV_MAE": 2.67,
+      "Infer_ms": 342.9,
+      "thr": 0.64,
+      "per_video": {
+        "20261104_afternoon_dinda": {
+          "mIoU": 0.8586,
+          "IoU_Floor": 0.8121,
+          "IoU_Motor": 0.905,
+          "BEV_MAE": 6.0
+        },
+        "20261104_evening_keiza": {
+          "mIoU": 0.8154,
+          "IoU_Floor": 0.7441,
+          "IoU_Motor": 0.8866,
+          "BEV_MAE": 2.67
+        },
+        "20261112_morning_keiza": {
+          "mIoU": 0.8435,
+          "IoU_Floor": 0.7738,
+          "IoU_Motor": 0.9133,
+          "BEV_MAE": 1.0
+        }
+      },
+      "Model": "DL+PCD Dinda: SegFormer-B0",
+      "Val_mIoU": 0.8767,
+      "Train_s": 138.0,
+      "Size_MB": 14.24
+    },
+    {
+      "mIoU": 0.8359,
+      "IoU_Floor": 0.7712,
+      "IoU_Motor": 0.9006,
+      "Afternoon_mIoU": 0.8661,
+      "Dusk_mIoU": 0.8042,
+      "Morning_mIoU": 0.8198,
+      "BEV_MAE": 3.0,
+      "Dusk_BEV_MAE": 2.67,
+      "Infer_ms": 150.0,
+      "thr": 0.64,
+      "per_video": {
+        "20261104_afternoon_dinda": {
+          "mIoU": 0.8661,
+          "IoU_Floor": 0.822,
+          "IoU_Motor": 0.9101,
+          "BEV_MAE": 5.56
+        },
+        "20261104_evening_keiza": {
+          "mIoU": 0.8042,
+          "IoU_Floor": 0.7308,
+          "IoU_Motor": 0.8775,
+          "BEV_MAE": 2.67
+        },
+        "20261112_morning_keiza": {
+          "mIoU": 0.8198,
+          "IoU_Floor": 0.7352,
+          "IoU_Motor": 0.9044,
+          "BEV_MAE": 0.5
+        }
+      },
+      "Model": "DL+PCD Dinda: LRASPP-MobileNetV3",
+      "Val_mIoU": 0.8668,
+      "Train_s": 86.8,
+      "Size_MB": 12.47
+    }
+  ]
+}

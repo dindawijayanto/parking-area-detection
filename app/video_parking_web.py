@@ -50,6 +50,7 @@ PKL_PCD = ROOT / "data" / "processed" / "dataset_pcd.pkl"
 DINDA_MODELS_DIR = ROOT / "results" / "dinda_vs_ours"
 V4_MODEL_PATH = ROOT / "results" / "v4_tuned_fullframe" / "v4_tuned_xgb.joblib"
 DL_MODELS_DIR = ROOT / "results" / "dl_kaggle"
+DL_PCD_MODELS_DIR = ROOT / "results" / "dl_pcd_dinda"
 _DEFAULT_YOLO_ONNX = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache")) / "MaskingParkir" / "models" / "yolo11n-seg.onnx"
 _REPO_YOLO_ONNX = ROOT / "models" / "yolo11n-seg.onnx"
 YOLO_ONNX_PATH = (
@@ -89,8 +90,13 @@ MP4_PRESETS = [
 MODELS_INFO = [
     {
         "id": "dl_ensemble",
-        "name": "DL Ensemble: SegFormer-B0 + LRASPP (Default)",
-        "desc": "mIoU 0.849 · Dusk 0.837 · BEV MAE 2.62 · CNN+ViT · ~300 ms CPU",
+        "name": "DL Ensemble: SegFormer-B0 + LRASPP (RAW — Default)",
+        "desc": "mIoU 0.849 · Dusk 0.837 · BEV MAE 2.62 · RAW RGB · ~300 ms CPU",
+    },
+    {
+        "id": "dl_pcd_dinda",
+        "name": "DL + PCD Dinda: SegFormer-B0 + LRASPP (Tuned)",
+        "desc": "mIoU 0.850 · Siang 0.870 · Pagi 0.846 · Dusk 0.819 · BEV MAE 3.08 · Input PCD Dinda",
     },
     {
         "id": "dl_segformer",
@@ -331,15 +337,20 @@ def load_ml_bundle(model_id: str):
     return bundle
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=6)
 def load_dl_model(dl_key: str):
-    """Lazy-load offline PyTorch semantic segmentation model trained on Kaggle."""
+    """Lazy-load offline PyTorch semantic segmentation model (RAW Kaggle or PCD-Dinda tuned)."""
     import torch
     import torch.nn as nn
     import torchvision.models.segmentation as tv_seg
 
-    if dl_key == "dl_lraspp":
-        ckpt = torch.load(DL_MODELS_DIR / "lraspp_mobilenetv3_best.pth", map_location="cpu")
+    if dl_key in ("dl_lraspp", "dl_pcd_lraspp"):
+        ckpt_path = (
+            DL_PCD_MODELS_DIR / "lraspp_pcd_dinda_best.pth"
+            if dl_key == "dl_pcd_lraspp"
+            else DL_MODELS_DIR / "lraspp_mobilenetv3_best.pth"
+        )
+        ckpt = torch.load(ckpt_path, map_location="cpu")
         model = tv_seg.lraspp_mobilenet_v3_large(weights=None, weights_backbone=None)
         model.classifier.low_classifier = nn.Conv2d(40, 2, kernel_size=1)
         model.classifier.high_classifier = nn.Conv2d(128, 2, kernel_size=1)
@@ -347,10 +358,15 @@ def load_dl_model(dl_key: str):
         model.eval()
         return {"model": model, "is_hf": False, "thr": float(ckpt["thr"]), "img_size": tuple(ckpt["img_size"])}
 
-    if dl_key == "dl_segformer":
+    if dl_key in ("dl_segformer", "dl_pcd_segformer"):
         from transformers import SegformerConfig, SegformerForSemanticSegmentation
 
-        ckpt = torch.load(DL_MODELS_DIR / "segformer_b0_best.pth", map_location="cpu")
+        ckpt_path = (
+            DL_PCD_MODELS_DIR / "segformer_pcd_dinda_best.pth"
+            if dl_key == "dl_pcd_segformer"
+            else DL_MODELS_DIR / "segformer_b0_best.pth"
+        )
+        ckpt = torch.load(ckpt_path, map_location="cpu")
         cfg = SegformerConfig.from_json_file(str(DL_MODELS_DIR / "mit_b0_config.json"))
         model = SegformerForSemanticSegmentation(cfg)
         model.load_state_dict(ckpt["state_dict"])
@@ -377,7 +393,7 @@ def predict_dl_prob_map(dl_key: str, img_bgr: np.ndarray, tta_flip: bool = True)
     model, is_hf = entry["model"], entry["is_hf"]
     w, h = entry["img_size"]
     # Upgrade inference resolution for lightweight DL models (384x224 -> 512x288) so narrow 1-motor gaps stay sharp
-    if dl_key in ("dl_lraspp", "dl_segformer") and (w, h) == (384, 224):
+    if dl_key in ("dl_lraspp", "dl_segformer", "dl_pcd_lraspp", "dl_pcd_segformer") and (w, h) == (384, 224):
         w, h = 512, 288
     im_r = cv2.resize(img_bgr, (w, h), interpolation=cv2.INTER_AREA)
     rgb = (cv2.cvtColor(im_r, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0 - DL_MEAN) / DL_STD
@@ -426,6 +442,21 @@ def get_geo(roi_id: str):
     if not roi_path.exists():
         return None
     return pk.prepare_video(pk.load_roi(roi_path))
+
+
+@lru_cache(maxsize=32)
+def get_static_roi_ignore_mask(roi_id: str) -> np.ndarray | None:
+    """Intersection of IGNORE pixels across labeled frames of a fixed camera ROI (planters, trees, walls)."""
+    if not roi_id or roi_id == "full":
+        return None
+    frames = [f for f in P.labeled_frames() if P.video_of(f) == roi_id]
+    if not frames:
+        return None
+    inter_ig = None
+    for f in frames:
+        ig = P.load_mask(f) == IGNORE
+        inter_ig = ig if inter_ig is None else (inter_ig & ig)
+    return inter_ig
 
 
 @lru_cache(maxsize=1)
@@ -577,7 +608,9 @@ def extract_mp4_frames(preset_id: str) -> list[dict]:
                     last_H = H
         H_align = last_H.copy() if last_H is not None else None
         if H_align is not None:
-            aligned = cv2.warpPerspective(img960, H_align, (SEG_W, SEG_H))
+            aligned = cv2.warpPerspective(
+                img960, H_align, (SEG_W, SEG_H), borderMode=cv2.BORDER_REFLECT_101
+            )
         mm, ss = divmod(int(round(sec)), 60)
         frames_out.append({
             "img": aligned,
@@ -724,6 +757,11 @@ def run_stage1_segmentation(source_id: str, frame_idx: int, model_id: str) -> di
         roi_u8 = (img.max(axis=2) > 0).astype(np.uint8)
     if gt is not None:
         roi_u8 = (roi_u8 & (gt != IGNORE).astype(np.uint8)).astype(np.uint8)
+    else:
+        static_ig = get_static_roi_ignore_mask(roi_id)
+        if static_ig is not None and static_ig.shape == roi_u8.shape:
+            roi_u8 = (roi_u8 & (~static_ig).astype(np.uint8)).astype(np.uint8)
+        roi_u8 = exclude_vegetation_mask(img, roi_u8)
     roi_bool = roi_u8 > 0
 
     t0 = time.perf_counter()
@@ -743,6 +781,15 @@ def run_stage1_segmentation(source_id: str, frame_idx: int, model_id: str) -> di
                 yolo_mask_bool = ym & roi_bool
                 motor_boxes = boxes
                 motor_count = int(len(boxes))
+
+        elif model_id == "dl_pcd_dinda":
+            pcd_cfg, _, _, lab_ref = load_pcd_resources()
+            _, hsv = P.run_pcd(img, roi_u8, pcd_cfg, lab_ref)
+            pcd_bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+            p_lra, _ = predict_dl_prob_map("dl_pcd_lraspp", pcd_bgr, tta_flip=True)
+            p_seg, _ = predict_dl_prob_map("dl_pcd_segformer", pcd_bgr, tta_flip=True)
+            prob = 0.35 * p_lra + 0.65 * p_seg
+            mask = np.where(roi_bool, (prob >= 0.60).astype(np.uint8), IGNORE).astype(np.uint8)
 
         elif model_id in ("dl_lraspp", "dl_segformer", "dl_deeplab"):
             prob, thr = predict_dl_prob_map(model_id, img, tta_flip=True)

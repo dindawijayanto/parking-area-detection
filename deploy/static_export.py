@@ -7,6 +7,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import base64
 import json
 from pathlib import Path
@@ -36,7 +37,7 @@ SHOWCASE_SOURCES = {
     "rec:20261110_afternoonrain_tobi",
 }
 
-ALL_FRAMES_MODELS = ["dl_ensemble", "dl_segformer", "dl_lraspp", "pcd"]
+ALL_FRAMES_MODELS = ["dl_ensemble", "dl_pcd_dinda", "dl_segformer", "dl_lraspp", "pcd"]
 SHOWCASE_FULL_MODELS = ["xgb_v4", "dl_deeplab"]
 SNAPSHOT_MODELS = ["hybrid", "yolo", "xgb", "rf"]
 
@@ -105,8 +106,14 @@ def build_render_plan(sources: list[dict]) -> list[tuple[str, str, int]]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--incremental", action="store_true", help="Keep existing static_data and only re-render matching entries.")
+    parser.add_argument("--only-models", nargs="*", default=None)
+    parser.add_argument("--only-sources", nargs="*", default=None)
+    args = parser.parse_args()
+
     t_start = time.perf_counter()
-    if OUT_DIR.exists():
+    if not args.incremental and OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
     IMG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -142,9 +149,21 @@ def main() -> None:
     )
 
     plan = build_render_plan(catalog["sources"])
-    print(f"Exporting {len(plan)} (source, model, frame) entries to {OUT_DIR}...", flush=True)
+    if args.only_models or args.only_sources:
+        mset = set(args.only_models or [])
+        sset = set(args.only_sources or [])
+        plan = [
+            (sid, mid, fidx)
+            for (sid, mid, fidx) in plan
+            if (mid in mset) or (sid in sset)
+        ]
 
+    manifest_path = DATA_DIR / "manifest.json"
     manifest_frames: dict[str, dict] = {}
+    if args.incremental and manifest_path.exists():
+        manifest_frames = json.loads(manifest_path.read_text(encoding="utf-8")).get("frames", {})
+
+    print(f"Exporting {len(plan)} (source, model, frame) entries to {OUT_DIR}...", flush=True)
     for idx, (sid, mid, fidx) in enumerate(plan, start=1):
         res = V.run_detection_cached(sid, fidx, mid)
 
