@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ParkirVision — Deteksi Motor &amp; Ruang Parkir Berbasis Bird's-Eye View</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261207-1">
+  <script src="app.js?v=20261207-1" defer></script>
+</head>
+<body>
+  <!-- Floating Espresso Pill Navbar -->
+  <header class="nav-shell">
+    <nav class="pill-nav" aria-label="Navigasi utama">
+      <a class="brand" href="#top">
+        <span class="brand-circle" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M7 19V5h6a4.5 4.5 0 0 1 0 9H7" stroke="#1A130C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17.5" cy="17.5" r="2.2" fill="#1A130C"/>
+          </svg>
+        </span>
+        <span class="brand-word">ParkirVision<span class="brand-dot">.</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#top" class="is-current">Beranda</a>
+        <a href="#workspace">Deteksi Live</a>
+        <a href="#models-accordion">Arsitektur</a>
+        <a href="#pipeline-story">Dua Tahap</a>
+      </div>
+
+      <div class="nav-actions">
+        <span class="nav-meta-pill mono" id="latency-pill">– ms</span>
+        <button type="button" class="nav-cta" id="nav-open-asli">Video Asli</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Centered Editorial Showcase Hero (Warm Cream + Espresso + Amber) -->
+  <section class="hero-section" id="top" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <!-- Floating circular stamp top-right -->
+      <div class="stamp-seal" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="stamp-ring">
+          <defs>
+            <path id="sealPath" d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="#1A130C" stroke="#1A130C" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="60" cy="60" r="50" fill="#1A130C"/>
+          <text fill="#F6F4EF" font-size="8.6" font-weight="600" letter-spacing="2.4">
+            <textPath href="#sealPath">ZERO LEAKAGE · 0.849 MIOU · BEV LIVE · </textPath>
+          </text>
+        </svg>
+        <span class="stamp-core">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A130C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="hero-pill">
+        <span class="hero-pill-dot" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#F5A61C" stroke-width="2.5">
+            <circle cx="12" cy="12" r="7"/>
+            <circle cx="12" cy="12" r="2.2" fill="#F5A61C"/>
+          </svg>
+        </span>
+        <span>Sistem Pemantauan Parkir Berbasis Bird's-Eye View</span>
+      </div>
+
+      <h1 id="hero-title">
+        Pantau <span class="accent-word">Parkir Motor<svg class="spark-tri" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 14L2 7M12 10L11 2M17 15L23 11" stroke="#1A130C" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      </h1>
+      <p class="hero-sub">
+        Segmentasi dua tahap untuk memisahkan motor, paving, dan lorong jalan secara presisi di cuaca cerah, hujan, hingga senja.
+      </p>
+
+      <!-- 3-column Hero Showcase (Left Stats · Center Framed Preview · Right Tags) -->
+      <div class="hero-stage-grid">
+        <aside class="hero-flank hero-flank-left">
+          <div class="flank-block">
+            <span class="flank-label">Evaluasi Zero-Leakage</span>
+            <div class="flank-stat-row">
+              <strong class="flank-big mono">0.849</strong>
+              <span class="flank-unit">mIoU Test</span>
+            </div>
+            <p class="flank-note">Stage 1 DL Ensemble (SegFormer-B0 + LRASPP) pada 26 frame uji terpisah.</p>
+          </div>
+
+          <div class="flank-divider"></div>
+
+          <div class="flank-block">
+            <span class="flank-label">Pemisah Lorong Jalan</span>
+            <div class="flank-stat-row">
+              <strong class="flank-big-dark mono">0.931</strong>
+              <span class="flank-unit">Road IoU</span>
+            </div>
+            <p class="flank-note">Stage 2 Temporal + LogReg/XGBoost (F1 1.000) pada 92 frame dataset.</p>
+          </div>
+        </aside>
+
+        <div class="hero-centerpiece">
+          <div class="hero-halo" aria-hidden="true"></div>
+          <div class="hero-preview-card">
+            <div class="hero-preview-bar">
+              <span class="live-dot-wrap"><span class="live-dot"></span> <span id="active-badge">MEMUAT…</span></span>
+              <span class="mono hero-preview-slot">Slot Kosong: <strong id="hero-val-free">–</strong></span>
+            </div>
+            <div class="hero-preview-media">
+              <img
+                id="hero-preview-img"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 540'%3E%3Crect width='960' height='540' fill='%231A130C'/%3E%3C/svg%3E"
+                alt="Pratinjau langsung deteksi slot parkir ParkirVision"
+              >
+            </div>
+          </div>
+
+          <!-- Signature Split Dual-Pill Action Bar -->
+          <div class="split-cta-dock">
+            <button type="button" class="split-cta-primary" id="hero-open-asli">
+              <span>Video Asli</span>
+              <span class="cta-arrow-circle" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F5A61C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </span>
+            </button>
+            <a class="split-cta-secondary" href="#workspace" id="hero-open-live">Deteksi Live</a>
+          </div>
+        </div>
+
+        <aside class="hero-flank hero-flank-right">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <p class="flank-quote">
+            Dirancang agar petugas lapangan langsung melihat sisa slot motor, sekaligus memberi penguji perbandingan jujur PCD, ML, dan Deep Learning.
+          </p>
+          <div class="chip-cloud" aria-label="Kapabilitas utama">
+            <span class="tag-chip tag-dark">SegFormer-B0</span>
+            <span class="tag-chip tag-amber">LRASPP</span>
+            <span class="tag-chip tag-amber-icon" aria-hidden="true">✦</span>
+            <span class="tag-chip tag-dark">Bird's-Eye View</span>
+            <span class="tag-chip tag-dark">Video Asli</span>
+            <span class="tag-chip tag-amber">10 Model</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Width Espresso Capability Ribbon with Amber Stars -->
+  <div class="ticker-band">
+    <div class="ticker-track">
+      <span>Bird's-Eye View</span><span class="ticker-star" aria-hidden="true">✦</span>
+      <span>SegFormer-B0 + LRASPP</span><span class="ticker-star" aria-hidden="true">✦</span>
+      <span>Stage 2 Road Separator</span><span class="ticker-star" aria-hidden="true">✦</span>
+      <span>Video Asli Tanpa Crop</span><span class="ticker-star" aria-hidden="true">✦</span>
+      <span>10 Model PCD · ML · DL</span>
+    </div>
+  </div>
+
+  <!-- Main Interactive Inspection Workspace -->
+  <main class="workspace-section" id="workspace">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow-dots">
+            <span class="dot-dark" aria-hidden="true"></span>
+            <span class="dot-amber" aria-hidden="true"></span>
+            <span>Monitor Interaktif</span>
+          </div>
+          <h2>Workspace <span class="accent-word">Deteksi &amp; BEV</span></h2>
+        </div>
+
+        <a class="pill-action-outline" href="#models-accordion">
+          <span>Bandingkan 10 Model</span>
+          <span class="pill-action-circle" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A130C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left Stage Card (Warm Crisp White) -->
+        <section class="stage-card" aria-label="Tampilan kamera dan pemutar frame">
+          <div class="source-bar">
+            <div class="source-bar-top">
+              <label class="source-bar-lbl" for="source-bar-select">
+                <span class="source-count-badge mono" id="source-count-badge">14 Video</span>
+                <span>Ganti Video / Rekaman:</span>
+              </label>
+              <select id="source-bar-select" class="source-bar-select" aria-label="Pilih video atau rekaman"></select>
+            </div>
+            <div class="source-quick-pills" id="source-quick-pills" role="group" aria-label="Pintasan video populer"></div>
+          </div>
+
+          <div class="stage-toolbar">
+            <div class="view-switch" role="group" aria-label="Mode tampilan video">
+              <button type="button" class="seg-btn active" data-view="overlay">Deteksi Live</button>
+              <button type="button" class="seg-btn" data-view="original">Video Asli</button>
+            </div>
+
+            <div class="layer-strip" role="group" aria-label="Lapisan anotasi">
+              <label class="layer-check"><input type="checkbox" id="chk-free" checked><span class="swatch s-free"></span>Parkir</label>
+              <label class="layer-check"><input type="checkbox" id="chk-road" checked><span class="swatch s-road"></span>Jalan</label>
+              <label class="layer-check"><input type="checkbox" id="chk-lines" checked><span class="swatch s-line"></span>Marka</label>
+              <label class="layer-check"><input type="checkbox" id="chk-motor" checked><span class="swatch s-motor"></span>Motor</label>
+              <label class="layer-check"><input type="checkbox" id="chk-roi" checked><span class="swatch s-zone"></span>ROI</label>
+              <label class="layer-check"><input type="checkbox" id="chk-badges" checked><span class="swatch s-free"></span>Angka</label>
+            </div>
+
+            <div class="opacity-control">
+              <label for="opacity-range">Opasitas</label>
+              <input type="range" id="opacity-range" min="15" max="80" value="48" aria-label="Opasitas overlay deteksi">
+            </div>
+          </div>
+
+          <div class="viewport-box">
+            <img
+              id="main-frame"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 540'%3E%3Crect width='960' height='540' fill='%231A130C'/%3E%3C/svg%3E"
+              alt="Hasil deteksi motor dan ruang parkir"
+            >
+            <div class="stage-placeholder" id="stage-placeholder">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Memuat katalog dan frame awal…</span>
+            </div>
+            <div class="hud-top-left mono" id="hud-frame-label">Menunggu frame…</div>
+            <div class="hud-loading" id="loading-pill" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="loading-text">Memproses frame…</span>
+            </div>
+          </div>
+
+          <div class="player-bar">
+            <div class="player-buttons">
+              <button type="button" id="btn-prev" class="icon-btn" title="Frame sebelumnya" aria-label="Frame sebelumnya">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6 5h2.5v14H6V5Zm4.5 7 9.5 7V5l-9.5 7Z"/>
+                </svg>
+              </button>
+              <button type="button" id="btn-play" class="play-btn">
+                <svg id="play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M7 5v14l12-7-12-7Z"/>
+                </svg>
+                <span id="play-label">Putar</span>
+              </button>
+              <button type="button" id="btn-next" class="icon-btn" title="Frame berikutnya" aria-label="Frame berikutnya">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M15.5 5H18v14h-2.5V5ZM4 19l9.5-7L4 5v14Z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="timeline-wrap">
+              <input type="range" id="timeline" min="0" max="0" value="0" aria-label="Posisi frame video">
+              <div class="time-meta">
+                <span class="mono" id="time-current">Frame 0 / 0</span>
+                <span id="source-meta">–</span>
+              </div>
+            </div>
+
+            <div class="speed-wrap">
+              <label for="speed-select">Kecepatan</label>
+              <select id="speed-select">
+                <option value="1600">0.5×</option>
+                <option value="900" selected>1.0×</option>
+                <option value="450">2.0×</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="legend-bar" aria-label="Legenda warna segmentasi">
+            <span><i class="swatch s-free"></i>Parkir Kosong</span>
+            <span><i class="swatch s-road"></i>Lorong Jalan</span>
+            <span><i class="swatch s-line"></i>Marka Putih</span>
+            <span><i class="swatch s-motor"></i>Motor</span>
+            <span><i class="swatch s-yolo"></i>YOLO</span>
+            <span><i class="swatch s-zone"></i>Batas ROI</span>
+          </div>
+
+          <div class="error-banner" id="error-banner" hidden></div>
+        </section>
+
+        <!-- Right High-Contrast Espresso Console Panel -->
+        <aside class="console-card" aria-label="Kontrol model dan telemetri parkir">
+          <div class="console-section telemetry-head">
+            <span class="console-kicker">Slot Parkir Tersedia</span>
+            <div class="bay-count-row">
+              <strong class="bay-count mono" id="val-free">–</strong>
+              <span class="bay-unit">unit motor</span>
+            </div>
+            <p class="bay-road-meta" id="val-road-info">Jalan dipisah: –</p>
+
+            <div class="console-metrics-row">
+              <div class="c-metric">
+                <span class="c-metric-lbl">Keterisian</span>
+                <div class="c-metric-val mono"><strong id="val-occ">–</strong><small>%</small></div>
+              </div>
+              <div class="c-metric" id="box-motor-count">
+                <span class="c-metric-lbl">YOLO</span>
+                <div class="c-metric-val mono"><strong id="val-motors">–</strong><small>unit</small></div>
+              </div>
+              <div class="c-metric" id="box-gt">
+                <span class="c-metric-lbl">GT / mIoU</span>
+                <div class="c-metric-val mono"><strong id="val-gt">–</strong><small id="val-miou"></small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-section">
+            <label class="console-label" for="source-select">Rekaman / Video (14 Sumber)</label>
+            <select id="source-select" class="console-select"></select>
+
+            <label class="console-label" for="model-select">Arsitektur Deteksi (10 Model)</label>
+            <select id="model-select" class="console-select"></select>
+            <p class="model-desc" id="model-desc">Memuat daftar model…</p>
+          </div>
+
+          <div class="console-section">
+            <div class="bev-head-row">
+              <span class="console-label inline-lbl">Peta Bird's-Eye View (BEV)</span>
+              <span class="mono bev-area-meta" id="bev-area-info"></span>
+            </div>
+            <div class="bev-box">
+              <img
+                id="bev-frame"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 300'%3E%3Crect width='480' height='300' fill='%23120D08'/%3E%3C/svg%3E"
+                alt="Peta proyeksi Bird's-Eye View"
+              >
+              <div class="bev-empty" id="bev-empty" hidden>Peta BEV tidak aktif pada mode Full Frame tanpa ROI.</div>
+            </div>
+          </div>
+
+          <div class="console-section upload-section">
+            <div class="upload-top-row">
+              <span class="console-label inline-lbl">Uji File Sendiri</span>
+              <select id="upload-roi" class="console-select compact" title="Pilih template kalibrasi ROI"></select>
+            </div>
+            <div class="upload-box" id="upload-box">
+              <input type="file" id="upload-input" accept=".mp4,.mov,.avi,.mkv,.jpg,.jpeg,.png" hidden>
+              <label for="upload-input" class="upload-trigger" tabindex="0">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+                </svg>
+                <span id="upload-label">Pilih atau seret file MP4 / JPG</span>
+              </label>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Signature Reference Section: Numbered Notched Accordion Model Selector (01–06) -->
+  <section class="accordion-section" id="models-accordion" aria-labelledby="models-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow-dots">
+            <span class="dot-dark" aria-hidden="true"></span>
+            <span class="dot-amber" aria-hidden="true"></span>
+            <span>Perbandingan Arsitektur</span>
+          </div>
+          <h2 id="models-heading">Bagaimana Model <span class="accent-word">Diadu &amp; Diuji<svg class="spark-tri sm" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 14L2 7M12 10L11 2M17 15L23 11" stroke="#1A130C" stroke-width="2.2" stroke-linecap="round"/></svg></span></h2>
+        </div>
+
+        <button type="button" class="pill-action-amber" id="toggle-matrix-btn" aria-expanded="false" aria-controls="matrix-drawer">
+          <span>Lihat Tabel Lengkap</span>
+          <span class="pill-action-circle white" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A130C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="model-accordion-list" id="model-accordion-list">
+        <article class="m-card is-active" data-model-id="dl_ensemble">
+          <div class="m-card-row">
+            <span class="m-num mono">01.</span>
+            <div class="m-main">
+              <h3>DL Ensemble (SegFormer-B0 + LRASPP)</h3>
+              <div class="m-details">
+                <div class="m-chips">
+                  <span>mIoU Test 0.849</span>
+                  <span>Dusk 0.837</span>
+                  <span>Rain 0.816</span>
+                  <span>BEV MAE 2.62</span>
+                  <span>27.9 MB</span>
+                </div>
+                <p>Arsitektur default terbaik: menggabungkan konteks global Vision Transformer (SegFormer-B0) dengan ketajaman tepi CNN ringan (LRASPP-MobileNetV3) untuk stabilitas tinggi di kondisi senja dan hujan.</p>
+              </div>
+            </div>
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_ensemble" aria-label="Aktifkan DL Ensemble">
+              <span class="m-act-lbl">Aktif</span>
+              <span class="m-act-circle" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="m-card" data-model-id="dl_segformer">
+          <div class="m-card-row">
+            <span class="m-num mono">02.</span>
+            <div class="m-main">
+              <h3>SegFormer-B0 (Vision Transformer ADE20K)</h3>
+              <div class="m-details">
+                <div class="m-chips">
+                  <span>mIoU Test 0.845</span>
+                  <span>Dusk 0.834</span>
+                  <span>BEV MAE 2.77</span>
+                  <span>14.9 MB</span>
+                  <span>195 ms CPU</span>
+                </div>
+                <p>Model Transformer tunggal paling tangguh pada bayangan pekat dan transisi cahaya sore (Dusk 0.834) dengan bobot hanya 14.9 MB.</p>
+              </div>
+            </div>
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_segformer" aria-label="Aktifkan SegFormer-B0">
+              <span class="m-act-lbl">Pakai</span>
+              <span class="m-act-circle" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="m-card" data-model-id="dl_lraspp">
+          <div class="m-card-row">
+            <span class="m-num mono">03.</span>
+            <div class="m-main">
+              <h3>LRASPP-MobileNetV3 (Cepat &amp; Ringan)</h3>
+              <div class="m-details">
+                <div class="m-chips">
+                  <span>mIoU Test 0.840</span>
+                  <span>Dusk 0.822</span>
+                  <span>BEV MAE 2.69</span>
+                  <span>13.1 MB</span>
+                  <span>107 ms CPU</span>
+                </div>
+                <p>Arsitektur CNN paling efisien untuk perangkat edge: latensi inferensi CPU terendah (107 ms) dengan akurasi slot BEV hampir menyamai ensemble.</p>
+              </div>
+            </div>
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_lraspp" aria-label="Aktifkan LRASPP-MobileNetV3">
+              <span class="m-act-lbl">Pakai</span>
+              <span class="m-act-circle" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="m-card" data-model-id="dl_deeplab">
+          <div class="m-card-row">
+            <span class="m-num mono">04.</span>
+            <div class="m-main">
+              <h3>DeepLabV3-ResNet50 (CNN Berat)</h3>
+              <div class="m-details">
+                <div class="m-chips">
+                  <span>mIoU Test 0.825</span>
+                  <span>Dusk 0.807</span>
+                  <span>BEV MAE 2.96</span>
+                  <span>158.9 MB</span>
+                  <span>557 ms CPU</span>
+                </div>
+                <p>Backbone ResNet50 COCO sebagai pembanding CNN berkapasitas besar — membuktikan arsitektur modern lebih ringan (SegFormer/LRASPP) justru unggul di dataset 92 frame.</p>
+              </div>
+            </div>
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_deeplab" aria-label="Aktifkan DeepLabV3-ResNet50">
+              <span class="m-act-lbl">Pakai</span>
+              <span class="m-act-circle" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="m-card" data-model-id="xgb_v4">
+          <div class="m-card-row">
+            <span class="m-num mono">05.</span>
+            <div class="m-main">
+              <h3>XGBoost V4 Tuned (ML Klasik 34 Fitur)</h3>
+              <div class="m-details">
+                <div class="m-chips">
+                  <span>mIoU Test 0.801</span>
+                  <span>Dusk 0.740</span>
+                  <span>BEV MAE 2.92</span>
+                  <span>0.41 MB</span>
+                  <span>34 Fitur Warna+Tekstur</span>
+                </div>
+                <p>Pembanding Machine Learning tabular terbaik (Lab, HSV, Gradien, Tekstur lokal, &amp; koordinat ROI) dengan ukuran model ekstrem kecil 0.41 MB.</p>
+              </div>
+            </div>
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="xgb_v4" aria-label="Aktifkan XGBoost V4 Tuned">
+              <span class="m-act-lbl">Pakai</span>
+              <span class="m-act-circle" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="m-card" data-model-id="pcd">
+          <div class="m-card-row">
+            <span class="m-num mono">06.</span>
+            <div class="m-main">
+              <h3>PCD Murni (Gray-World + Lab + Otsu + Canny)</h3>
+              <div class="m-details">
+                <div class="m-chips">
+                  <span>mIoU Test 0.746</span>
+                  <span>Dusk 0.712</span>
+                  <span>BEV MAE 3.46</span>
+                  <span>21 ms CPU</span>
+                  <span>Tanpa Bobot ML</span>
+                </div>
+                <p>Baseline Pengolahan Citra Digital murni tanpa pelatihan bobot — menjadi titik acuan langsung seberapa besar lompatan akurasi dari PCD ke ML dan Deep Learning.</p>
+              </div>
+            </div>
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="pcd" aria-label="Aktifkan PCD Murni">
+              <span class="m-act-lbl">Pakai</span>
+              <span class="m-act-circle" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Optional full numeric audit table (collapsible for examiners) -->
+      <div class="matrix-drawer" id="matrix-drawer" hidden>
+        <div class="matrix-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Kategori</th>
+                <th class="num">mIoU</th>
+                <th class="num">Hujan</th>
+                <th class="num">Senja</th>
+                <th class="num">BEV MAE</th>
+                <th class="num">CPU (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-model-id="dl_ensemble" class="is-active"><td>DL Ensemble (SegFormer + LRASPP)</td><td>DL · CNN + ViT</td><td class="num mono">0.849</td><td class="num mono">0.816</td><td class="num mono">0.837</td><td class="num mono">2.62</td><td class="num mono">302</td></tr>
+              <tr data-model-id="dl_segformer"><td>SegFormer-B0</td><td>DL · ViT</td><td class="num mono">0.845</td><td class="num mono">0.815</td><td class="num mono">0.834</td><td class="num mono">2.77</td><td class="num mono">195</td></tr>
+              <tr data-model-id="dl_lraspp"><td>LRASPP-MobileNetV3</td><td>DL · CNN Ringan</td><td class="num mono">0.840</td><td class="num mono">0.813</td><td class="num mono">0.822</td><td class="num mono">2.69</td><td class="num mono">107</td></tr>
+              <tr data-model-id="dl_deeplab"><td>DeepLabV3-ResNet50</td><td>DL · CNN Berat</td><td class="num mono">0.825</td><td class="num mono">0.799</td><td class="num mono">0.807</td><td class="num mono">2.96</td><td class="num mono">557</td></tr>
+              <tr data-model-id="xgb_v4"><td>XGBoost V4 Tuned</td><td>ML · 34 Fitur</td><td class="num mono">0.801</td><td class="num mono">0.821</td><td class="num mono">0.740</td><td class="num mono">2.92</td><td class="num mono">1288</td></tr>
+              <tr data-model-id="pcd"><td>PCD Murni</td><td>PCD Klasik</td><td class="num mono">0.746</td><td class="num mono">0.801</td><td class="num mono">0.712</td><td class="num mono">3.46</td><td class="num mono">21</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Deep Espresso Architectural Story Band (Reference Dark Footer Section) -->
+  <footer class="story-band" id="pipeline-story">
+    <div class="container story-grid">
+      <div class="story-visual">
+        <div class="amber-frame">
+          <div class="amber-frame-inner">
+            <img
+              id="story-bev-img"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 300'%3E%3Crect width='480' height='300' fill='%231A130C'/%3E%3C/svg%3E"
+              alt="Visualisasi peta Bird's-Eye View pemisahan jalan dan slot motor"
+            >
+          </div>
+          <div class="tilted-badges" aria-hidden="true">
+            <span class="t-badge dark r1">Stage 1 · mIoU 0.849</span>
+            <span class="t-badge amber r2">Stage 2 · Road IoU 0.931</span>
+            <span class="t-badge dark r3">BEV Homografi</span>
+            <span class="t-badge amber r4">Video Asli Tanpa Crop</span>
+            <span class="t-badge dark r5">Zero-Leakage 53 · 13 · 26</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-copy">
+        <div class="eyebrow-dots dark-ctx">
+          <span class="dot-white" aria-hidden="true"></span>
+          <span class="dot-amber" aria-hidden="true"></span>
+          <span>Tentang Pipeline</span>
+        </div>
+        <h2>Mengapa <span class="accent-word">Dua Tahap?<svg class="spark-tri sm light" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 14L2 7M12 10L11 2M17 15L23 11" stroke="#F6F4EF" stroke-width="2.2" stroke-linecap="round"/></svg></span></h2>
+        <p>
+          Lantai kosong di parkiran motor bukan semuanya slot parkir — sebagian adalah lorong jalan tempat motor keluar-masuk. <strong>Stage 1</strong> memisahkan piksel motor dari paving, lalu <strong>Stage 2</strong> memproyeksikan area ke bidang datar Bird's-Eye View (BEV), mengisolasi lorong jalan lewat memori temporal, dan mengepak kotak motor kaku untuk menghitung kapasitas tersisa secara jujur.
+        </p>
+
+        <div class="story-actions">
+          <button type="button" class="split-dark-cta" id="footer-open-asli">
+            <span>Buka Video Asli</span>
+            <span class="split-dark-circle" aria-hidden="true">→</span>
+          </button>
+          <span class="story-signature">ParkirVision · PCD 2026</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

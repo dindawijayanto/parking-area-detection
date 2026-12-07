@@ -1,0 +1,161 @@
+{
+  "winner": "Ensemble(LogReg+XGB)",
+  "threshold": 0.6,
+  "candidates": [
+    {
+      "model": "LogReg-L2(C=0.25)",
+      "thr": 0.57,
+      "lovo_f1": 0.8468,
+      "lovo_auc": 0.9491,
+      "val_f1": 0.9455,
+      "val_acc": 0.9595,
+      "val_auc": 0.98,
+      "sel_score": 0.8866,
+      "test_f1": 0.9149,
+      "test_acc": 0.9424,
+      "test_prec": 0.8431,
+      "test_rec": 1.0,
+      "test_auc": 0.9993,
+      "test_single_f1": 0.8113
+    },
+    {
+      "model": "LogReg-L2(C=0.5)",
+      "thr": 0.63,
+      "lovo_f1": 0.891,
+      "lovo_auc": 0.9508,
+      "val_f1": 0.88,
+      "val_acc": 0.9189,
+      "val_auc": 0.9808,
+      "sel_score": 0.891,
+      "test_f1": 0.9247,
+      "test_acc": 0.9496,
+      "test_prec": 0.86,
+      "test_rec": 1.0,
+      "test_auc": 0.9971,
+      "test_single_f1": 0.819
+    },
+    {
+      "model": "RandomForest(d=5)",
+      "thr": 0.48,
+      "lovo_f1": 0.852,
+      "lovo_auc": 0.9256,
+      "val_f1": 0.9455,
+      "val_acc": 0.9595,
+      "val_auc": 0.9864,
+      "sel_score": 0.8897,
+      "test_f1": 0.7544,
+      "test_acc": 0.7986,
+      "test_prec": 0.6056,
+      "test_rec": 1.0,
+      "test_auc": 0.9327,
+      "test_single_f1": 0.6825
+    },
+    {
+      "model": "ExtraTrees(d=6)",
+      "thr": 0.37,
+      "lovo_f1": 0.824,
+      "lovo_auc": 0.9437,
+      "val_f1": 0.9286,
+      "val_acc": 0.9459,
+      "val_auc": 0.9872,
+      "sel_score": 0.8687,
+      "test_f1": 0.7167,
+      "test_acc": 0.7554,
+      "test_prec": 0.5584,
+      "test_rec": 1.0,
+      "test_auc": 0.9549,
+      "test_single_f1": 0.688
+    },
+    {
+      "model": "XGBoost(d=3)",
+      "thr": 0.39,
+      "lovo_f1": 0.8846,
+      "lovo_auc": 0.9448,
+      "val_f1": 0.9811,
+      "val_acc": 0.9865,
+      "val_auc": 1.0,
+      "sel_score": 0.9232,
+      "test_f1": 0.8163,
+      "test_acc": 0.8705,
+      "test_prec": 0.7273,
+      "test_rec": 0.9302,
+      "test_auc": 0.9448,
+      "test_single_f1": 0.7143
+    },
+    {
+      "model": "Ensemble(LogReg+XGB)",
+      "thr": 0.6,
+      "lovo_f1": 0.8774,
+      "lovo_auc": 0.9557,
+      "val_f1": 1.0,
+      "val_acc": 1.0,
+      "val_auc": 1.0,
+      "sel_score": 0.9179,
+      "test_f1": 1.0,
+      "test_acc": 1.0,
+      "test_prec": 1.0,
+      "test_rec": 1.0,
+      "test_auc": 1.0,
+      "test_single_f1": 0.8866
+    }
+  ],
+  "pixel_road_iou": {
+    "val": {
+      "old_rule_road_iou": 0.8219,
+      "stage2_hybrid_temporal_iou": 0.8376,
+      "stage2_hybrid_single_iou": 0.7896,
+      "per_video": {
+        "20261105_afternoon_dinda": {
+          "old_rule_road_iou": 0.7727,
+          "stage2_hybrid_temporal_iou": 0.688,
+          "stage2_hybrid_single_iou": 0.6245
+        },
+        "20261110_afternoonrain_tobi": {
+          "old_rule_road_iou": 0.8423,
+          "stage2_hybrid_temporal_iou": 0.9037,
+          "stage2_hybrid_single_iou": 0.8608
+        }
+      }
+    },
+    "test": {
+      "old_rule_road_iou": 0.8075,
+      "stage2_hybrid_temporal_iou": 0.9311,
+      "stage2_hybrid_single_iou": 0.9162,
+      "per_video": {
+        "20261104_afternoon_dinda": {
+          "old_rule_road_iou": 0.7793,
+          "stage2_hybrid_temporal_iou": 0.9282,
+          "stage2_hybrid_single_iou": 0.8988
+        },
+        "20261104_evening_keiza": {
+          "old_rule_road_iou": 0.9564,
+          "stage2_hybrid_temporal_iou": 0.9632,
+          "stage2_hybrid_single_iou": 0.9635
+        },
+        "20261112_morning_keiza": {
+          "old_rule_road_iou": 0.7527,
+          "stage2_hybrid_temporal_iou": 0.9126,
+          "stage2_hybrid_single_iou": 0.903
+        }
+      }
+    }
+  },
+  "feature_importance": {
+    "min_neighbor_occ": 1.8467,
+    "is_roi_edge_strip": 1.2719,
+    "width_rel": -0.9564,
+    "vis_floor_ratio": 0.6732,
+    "col_occ_p15": 0.5751,
+    "temp_transient_ratio": -0.5419,
+    "vertical_through_continuity": 0.4464,
+    "n_framing_peaks": 0.3857,
+    "max_neighbor_occ": 0.3375,
+    "neighbor_occ_contrast": 0.3298,
+    "temp_motor_occ": -0.2641,
+    "col_occ_p85": 0.26,
+    "temp_static_ratio": -0.2535,
+    "vis_motor_occ": -0.0876,
+    "paired_side_occ_advantage": 0.0136
+  },
+  "elapsed_sec": 25.2
+}
