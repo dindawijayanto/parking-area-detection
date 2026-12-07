@@ -885,6 +885,27 @@ body {
   accent-color: var(--amber);
 }
 
+.is-static-mode .server-only-ctrl,
+.is-static-mode #upload-roi {
+  display: none !important;
+}
+
+.static-ctrl-note {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px dashed var(--rule);
+}
+
+#val-input-tag {
+  font-size: 14px;
+  color: var(--amber);
+  line-height: 1.25;
+}
+
 /* Video Viewport */
 .viewport-box {
   position: relative;
@@ -1463,6 +1484,15 @@ body {
 
 .audit-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.audit-table tbody tr[data-model-id] {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.audit-table tbody tr[data-model-id]:hover {
+  background: var(--cream);
 }
 
 .audit-table tbody tr.is-active {

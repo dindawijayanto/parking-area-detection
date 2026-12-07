@@ -2,7 +2,7 @@ const state = {
   sources: [],
   models: [],
   sourceId: null,
-  modelId: "dl_ensemble",
+  modelId: "dl_pcd_dinda",
   frameIdx: 0,
   frameCount: 1,
   viewMode: "overlay",
@@ -100,7 +100,8 @@ function renderFrameData(frameIdx, data, notice = null) {
     : "Mode ROI penuh (jalan ikut dihitung)";
 
   el("val-occ").textContent = String(data.occupiedPercent);
-  el("val-motors").textContent = data.motorCount !== null ? String(data.motorCount) : "–";
+  const motorsEl = el("val-motors");
+  if (motorsEl) motorsEl.textContent = data.motorCount !== null ? String(data.motorCount) : "–";
 
   if (data.gtFreeSpaces !== null) {
     el("val-gt").textContent = String(data.gtFreeSpaces);
@@ -135,9 +136,9 @@ function resolveStaticFrame(sourceId, modelId, frameIdx) {
     return { rec: frames[firstModelKey], notice: `Snapshot Frame 1 (${modelId})`, usedIdx: 0 };
   }
 
-  const ensKey = `${sourceId}|dl_ensemble|${frameIdx}`;
-  if (frames[ensKey]) {
-    return { rec: frames[ensKey], notice: "Fallback DL Ensemble (mode statis)", usedIdx: frameIdx };
+  const defKey = `${sourceId}|dl_pcd_dinda|${frameIdx}`;
+  if (frames[defKey]) {
+    return { rec: frames[defKey], notice: "Fallback DL + PCD Dinda (mode statis)", usedIdx: frameIdx };
   }
   return null;
 }
@@ -359,11 +360,25 @@ function populateCatalog(catalog, keepSourceId = null) {
 
   const modSel = el("model-select");
   if (!modSel.options.length) {
+    const byGroup = new Map();
     for (const m of catalog.models) {
-      const opt = document.createElement("option");
-      opt.value = m.id;
-      opt.textContent = m.name;
-      modSel.appendChild(opt);
+      const grp = m.group || "Model Deteksi";
+      if (!byGroup.has(grp)) byGroup.set(grp, []);
+      byGroup.get(grp).push(m);
+    }
+    for (const [grpLabel, items] of byGroup.entries()) {
+      const og = document.createElement("optgroup");
+      og.label = grpLabel;
+      for (const m of items) {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name;
+        og.appendChild(opt);
+      }
+      modSel.appendChild(og);
+    }
+    if (!catalog.models.some((m) => m.id === state.modelId) && catalog.models.length) {
+      state.modelId = catalog.models[0].id;
     }
     modSel.value = state.modelId;
   }
@@ -395,12 +410,16 @@ function populateCatalog(catalog, keepSourceId = null) {
 function updateModelDesc() {
   const m = state.models.find((x) => x.id === state.modelId);
   el("model-desc").textContent = m ? m.desc : "";
+  const inputTagEl = el("val-input-tag");
+  if (inputTagEl) {
+    inputTagEl.textContent = (m && m.inputTag) ? m.inputTag : "–";
+  }
 }
 
 async function uploadFile(file) {
   if (!file) return;
   if (state.staticMode) {
-    showError("Upload video/foto baru membutuhkan server Python + PyTorch lokal (`python app/video_parking_web.py`). Di mode Vercel statis, seluruh 14 rekaman & 10 model sudah terpasang siap inspeksi.");
+    showError("Upload video/foto baru membutuhkan server Python + PyTorch lokal (`python app/video_parking_web.py`). Di mode Vercel statis, seluruh 14 rekaman & 7 model eksperimen sudah terpasang siap inspeksi.");
     return;
   }
   stopPlay();
@@ -488,6 +507,15 @@ function wireEvents() {
       if (lbl) lbl.textContent = expanded ? "Tutup Tabel Lengkap" : "Lihat Tabel Lengkap";
     });
   }
+
+  document.querySelectorAll(".audit-table tbody tr[data-model-id]").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      const mid = tr.dataset.modelId;
+      if (!mid) return;
+      selectModel(mid);
+      el("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
 
   for (const btn of document.querySelectorAll(".seg-btn")) {
     btn.addEventListener("click", () => {
@@ -583,9 +611,12 @@ async function init() {
     const catalog = await catResp.json();
     state.staticManifest = await manResp.json();
     state.staticMode = true;
+    document.body.classList.add("is-static-mode");
 
+    const note = el("static-ctrl-note");
+    if (note) note.hidden = false;
     const lbl = el("upload-label");
-    if (lbl) lbl.textContent = "Mode Demo Statis · Upload MP4 aktif di server lokal";
+    if (lbl) lbl.textContent = "Mode Statis Vercel · 14 video & 7 model siap uji";
     const inp = el("upload-input");
     if (inp) inp.disabled = true;
 

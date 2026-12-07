@@ -37,9 +37,9 @@ SHOWCASE_SOURCES = {
     "rec:20261110_afternoonrain_tobi",
 }
 
-ALL_FRAMES_MODELS = ["dl_ensemble", "dl_pcd_dinda", "dl_segformer", "dl_lraspp", "pcd"]
+ALL_FRAMES_MODELS = ["dl_pcd_dinda", "dl_ensemble", "dl_segformer", "dl_lraspp", "pcd"]
 SHOWCASE_FULL_MODELS = ["xgb_v4", "dl_deeplab"]
-SNAPSHOT_MODELS = ["hybrid", "yolo", "xgb", "rf"]
+SNAPSHOT_MODELS: list[str] = []
 
 
 def slug(s: str) -> str:

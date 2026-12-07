@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261207-2">
-  <script src="app.js?v=20261207-2" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261207-3">
+  <script src="app.js?v=20261207-3" defer></script>
 </head>
 <body>
   <!-- Floating Espresso Pill Navbar -->
@@ -50,7 +50,7 @@
           <circle cx="60" cy="60" r="56" fill="#1A130C" stroke="#1A130C" stroke-width="2" stroke-dasharray="6 4"/>
           <circle cx="60" cy="60" r="50" fill="#1A130C"/>
           <text fill="#F6F4EF" font-size="8.6" font-weight="600" letter-spacing="2.4">
-            <textPath href="#sealPath">ZERO LEAKAGE · 0.849 MIOU · BEV LIVE · </textPath>
+            <textPath href="#sealPath">ZERO LEAKAGE · 0.850 MIOU · BEV LIVE · </textPath>
           </text>
         </svg>
         <span class="stamp-core">
@@ -83,10 +83,10 @@
           <div class="flank-block">
             <span class="flank-label">Evaluasi Zero-Leakage</span>
             <div class="flank-stat-row">
-              <strong class="flank-big mono">0.849</strong>
+              <strong class="flank-big mono">0.850</strong>
               <span class="flank-unit">mIoU Test</span>
             </div>
-            <p class="flank-note">Stage 1 DL Ensemble (SegFormer-B0 + LRASPP) pada 26 frame uji terpisah.</p>
+            <p class="flank-note">Stage 1 DL + PCD Dinda (SegFormer-B0 + LRASPP) pada 26 frame uji terpisah.</p>
           </div>
 
           <div class="flank-divider"></div>
@@ -137,12 +137,12 @@
             Dirancang agar petugas lapangan langsung melihat sisa slot motor, sekaligus memberi penguji perbandingan jujur PCD, ML, dan Deep Learning.
           </p>
           <div class="chip-cloud" aria-label="Kapabilitas utama">
-            <span class="tag-chip tag-dark">SegFormer-B0</span>
-            <span class="tag-chip tag-amber">LRASPP</span>
+            <span class="tag-chip tag-dark">DL + PCD Dinda</span>
+            <span class="tag-chip tag-amber">SegFormer-B0</span>
             <span class="tag-chip tag-amber-icon" aria-hidden="true">✦</span>
+            <span class="tag-chip tag-dark">LRASPP</span>
             <span class="tag-chip tag-dark">Bird's-Eye View</span>
-            <span class="tag-chip tag-dark">Video Asli</span>
-            <span class="tag-chip tag-amber">10 Model</span>
+            <span class="tag-chip tag-amber">7 Model</span>
           </div>
         </aside>
       </div>
@@ -153,10 +153,10 @@
   <div class="ticker-band">
     <div class="ticker-track">
       <span>Bird's-Eye View</span><span class="ticker-star" aria-hidden="true">✦</span>
-      <span>SegFormer-B0 + LRASPP</span><span class="ticker-star" aria-hidden="true">✦</span>
+      <span>DL + PCD Dinda (0.850)</span><span class="ticker-star" aria-hidden="true">✦</span>
       <span>Stage 2 Road Separator</span><span class="ticker-star" aria-hidden="true">✦</span>
       <span>Video Asli Tanpa Crop</span><span class="ticker-star" aria-hidden="true">✦</span>
-      <span>10 Model PCD · ML · DL</span>
+      <span>7 Model Eksperimen</span>
     </div>
   </div>
 
@@ -174,7 +174,7 @@
         </div>
 
         <a class="pill-action-outline" href="#models-accordion">
-          <span>Bandingkan 10 Model</span>
+          <span>Bandingkan 7 Model</span>
           <span class="pill-action-circle" aria-hidden="true">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A130C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -204,15 +204,16 @@
             </div>
 
             <div class="layer-strip" role="group" aria-label="Lapisan anotasi">
-              <label class="layer-check"><input type="checkbox" id="chk-free" checked><span class="swatch s-free"></span>Parkir</label>
-              <label class="layer-check"><input type="checkbox" id="chk-road" checked><span class="swatch s-road"></span>Jalan</label>
-              <label class="layer-check"><input type="checkbox" id="chk-lines" checked><span class="swatch s-line"></span>Marka</label>
-              <label class="layer-check"><input type="checkbox" id="chk-motor" checked><span class="swatch s-motor"></span>Motor</label>
-              <label class="layer-check"><input type="checkbox" id="chk-roi" checked><span class="swatch s-zone"></span>ROI</label>
-              <label class="layer-check"><input type="checkbox" id="chk-badges" checked><span class="swatch s-free"></span>Angka</label>
+              <label class="layer-check server-only-ctrl"><input type="checkbox" id="chk-free" checked><span class="swatch s-free"></span>Parkir</label>
+              <label class="layer-check"><input type="checkbox" id="chk-road" checked><span class="swatch s-road"></span>Pisah Jalan</label>
+              <label class="layer-check server-only-ctrl"><input type="checkbox" id="chk-lines" checked><span class="swatch s-line"></span>Marka</label>
+              <label class="layer-check server-only-ctrl"><input type="checkbox" id="chk-motor" checked><span class="swatch s-motor"></span>Motor</label>
+              <label class="layer-check server-only-ctrl"><input type="checkbox" id="chk-roi" checked><span class="swatch s-zone"></span>ROI</label>
+              <label class="layer-check server-only-ctrl"><input type="checkbox" id="chk-badges" checked><span class="swatch s-free"></span>Angka</label>
+              <span class="static-ctrl-note" id="static-ctrl-note" hidden>Mode Statis · Toggle Pisah Jalan (Stage 2) aktif</span>
             </div>
 
-            <div class="opacity-control">
+            <div class="opacity-control server-only-ctrl">
               <label for="opacity-range">Opasitas</label>
               <input type="range" id="opacity-range" min="15" max="80" value="48" aria-label="Opasitas overlay deteksi">
             </div>
@@ -278,7 +279,6 @@
             <span><i class="swatch s-road"></i>Lorong Jalan</span>
             <span><i class="swatch s-line"></i>Marka Putih</span>
             <span><i class="swatch s-motor"></i>Motor</span>
-            <span><i class="swatch s-yolo"></i>YOLO</span>
             <span><i class="swatch s-zone"></i>Batas ROI</span>
           </div>
 
@@ -300,9 +300,9 @@
                 <span class="c-metric-lbl">Keterisian</span>
                 <div class="c-metric-val mono"><strong id="val-occ">–</strong><small>%</small></div>
               </div>
-              <div class="c-metric" id="box-motor-count">
-                <span class="c-metric-lbl">YOLO</span>
-                <div class="c-metric-val mono"><strong id="val-motors">–</strong><small>unit</small></div>
+              <div class="c-metric" id="box-input-tag">
+                <span class="c-metric-lbl">Pipeline Input</span>
+                <div class="c-metric-val"><strong id="val-input-tag">PCD Dinda</strong></div>
               </div>
               <div class="c-metric" id="box-gt">
                 <span class="c-metric-lbl">GT / mIoU</span>
@@ -315,7 +315,7 @@
             <label class="console-label" for="source-select">Rekaman / Video (14 Sumber)</label>
             <select id="source-select" class="console-select"></select>
 
-            <label class="console-label" for="model-select">Arsitektur Deteksi (11 Model)</label>
+            <label class="console-label" for="model-select">Arsitektur Deteksi (7 Model Eksperimen)</label>
             <select id="model-select" class="console-select"></select>
             <p class="model-desc" id="model-desc">Memuat daftar model…</p>
           </div>
@@ -379,45 +379,48 @@
       </div>
 
       <div class="model-accordion-list" id="model-accordion-list">
-        <article class="m-card is-active" data-model-id="dl_ensemble">
+        <article class="m-card is-active" data-model-id="dl_pcd_dinda">
           <div class="m-card-row">
             <span class="m-num mono">01.</span>
             <div class="m-main">
-              <h3>DL Ensemble (RAW · SegFormer-B0 + LRASPP)</h3>
+              <h3>DL + PCD Dinda (SegFormer-B0 + LRASPP Tuned — Default)</h3>
               <div class="m-details">
                 <div class="m-chips">
-                  <span>mIoU Test 0.849</span>
-                  <span>Senja 0.837</span>
-                  <span>BEV MAE 2.62</span>
-                  <span>27.9 MB</span>
+                  <span>mIoU Test 0.850</span>
+                  <span>Siang 0.870</span>
+                  <span>Pagi 0.846</span>
+                  <span>Senja 0.819</span>
+                  <span>BEV MAE 3.08</span>
+                  <span>26.7 MB</span>
                 </div>
-                <p>Arsitektur default terbaik untuk kestabilan senja dan slot BEV: menggabungkan konteks global Vision Transformer (SegFormer-B0) dan CNN ringan (LRASPP-MobileNetV3) langsung dari citra RAW RGB.</p>
+                <p>Model utama dengan mIoU keseluruhan tertinggi (0.8504): input diproses terlebih dulu lewat pipeline PCD Dinda (Gray-World + Lab HistMatch + Median + V-Closing) sebelum masuk ensemble SegFormer-B0 + LRASPP. Unggul di siang &amp; pagi pada 92 frame anotasi manual.</p>
               </div>
             </div>
-            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_ensemble" aria-label="Aktifkan DL Ensemble">
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_pcd_dinda" aria-label="Aktifkan DL + PCD Dinda">
               <span class="m-act-lbl">Aktif</span>
               <span class="m-act-circle" aria-hidden="true">↗</span>
             </button>
           </div>
         </article>
 
-        <article class="m-card" data-model-id="dl_pcd_dinda">
+        <article class="m-card" data-model-id="dl_ensemble">
           <div class="m-card-row">
             <span class="m-num mono">02.</span>
             <div class="m-main">
-              <h3>DL + PCD Dinda (SegFormer-B0 + LRASPP Tuned)</h3>
+              <h3>DL Ensemble RAW (SegFormer-B0 + LRASPP · Tanpa PCD)</h3>
               <div class="m-details">
                 <div class="m-chips">
-                  <span>mIoU Test 0.850</span>
-                  <span>Siang 0.870</span>
-                  <span>Pagi 0.846</span>
-                  <span>Dusk 0.819</span>
-                  <span>BEV MAE 3.08</span>
+                  <span>mIoU Test 0.849</span>
+                  <span>Siang 0.871</span>
+                  <span>Pagi 0.838</span>
+                  <span>Senja 0.837</span>
+                  <span>BEV MAE 2.62</span>
+                  <span>28.0 MB</span>
                 </div>
-                <p>Eksperimen gabungan: input diproses pipeline PCD Dinda (Gray-World + Lab HistMatch + Median + V-Closing) sebelum masuk SegFormer-B0 + LRASPP. Unggul di mIoU keseluruhan (0.8504) &amp; siang/pagi, sementara versi RAW unggul di senja (0.837 vs 0.819) dan BEV MAE (2.62 vs 3.08).</p>
+                <p>Pembanding Deep Learning langsung dari citra RAW RGB tanpa preprocessing PCD: unggul di kestabilan senja (0.837 vs 0.819) dan error slot BEV terendah (MAE 2.62 motor) berkat gabungan konteks global ViT dan CNN ringan.</p>
               </div>
             </div>
-            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_pcd_dinda" aria-label="Aktifkan DL + PCD Dinda">
+            <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_ensemble" aria-label="Aktifkan DL Ensemble RAW">
               <span class="m-act-lbl">Pakai</span>
               <span class="m-act-circle" aria-hidden="true">↗</span>
             </button>
@@ -428,16 +431,16 @@
           <div class="m-card-row">
             <span class="m-num mono">03.</span>
             <div class="m-main">
-              <h3>SegFormer-B0 (Vision Transformer ADE20K)</h3>
+              <h3>SegFormer-B0 (RAW · Vision Transformer ADE20K)</h3>
               <div class="m-details">
                 <div class="m-chips">
                   <span>mIoU Test 0.845</span>
-                  <span>Dusk 0.834</span>
-                  <span>BEV MAE 2.77</span>
+                  <span>Senja 0.834</span>
+                  <span>BEV MAE 4.35</span>
                   <span>14.9 MB</span>
-                  <span>195 ms CPU</span>
+                  <span>286 ms CPU</span>
                 </div>
-                <p>Model Transformer tunggal paling tangguh pada bayangan pekat dan transisi cahaya sore (Dusk 0.834) dengan bobot hanya 14.9 MB.</p>
+                <p>Model Transformer tunggal paling tangguh pada bayangan pekat dan transisi cahaya sore (Senja 0.834) dengan bobot ringkas 14.9 MB.</p>
               </div>
             </div>
             <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_segformer" aria-label="Aktifkan SegFormer-B0">
@@ -451,16 +454,16 @@
           <div class="m-card-row">
             <span class="m-num mono">04.</span>
             <div class="m-main">
-              <h3>LRASPP-MobileNetV3 (Cepat &amp; Ringan)</h3>
+              <h3>LRASPP-MobileNetV3 (RAW · Cepat &amp; Ringan)</h3>
               <div class="m-details">
                 <div class="m-chips">
                   <span>mIoU Test 0.840</span>
-                  <span>Dusk 0.822</span>
+                  <span>Senja 0.818</span>
                   <span>BEV MAE 2.69</span>
                   <span>13.1 MB</span>
-                  <span>107 ms CPU</span>
+                  <span>109 ms CPU</span>
                 </div>
-                <p>Arsitektur CNN paling efisien untuk perangkat edge: latensi inferensi CPU terendah (107 ms) dengan akurasi slot BEV hampir menyamai ensemble.</p>
+                <p>Arsitektur CNN paling efisien untuk perangkat edge: latensi inferensi CPU terendah (109 ms) dengan akurasi slot BEV hampir menyamai ensemble.</p>
               </div>
             </div>
             <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_lraspp" aria-label="Aktifkan LRASPP-MobileNetV3">
@@ -474,16 +477,16 @@
           <div class="m-card-row">
             <span class="m-num mono">05.</span>
             <div class="m-main">
-              <h3>DeepLabV3-ResNet50 (CNN Berat)</h3>
+              <h3>DeepLabV3-ResNet50 (RAW · CNN Berat)</h3>
               <div class="m-details">
                 <div class="m-chips">
-                  <span>mIoU Test 0.825</span>
-                  <span>Dusk 0.807</span>
-                  <span>BEV MAE 2.96</span>
+                  <span>mIoU Test 0.836</span>
+                  <span>Senja 0.836</span>
+                  <span>BEV MAE 3.19</span>
                   <span>158.9 MB</span>
-                  <span>557 ms CPU</span>
+                  <span>2171 ms CPU</span>
                 </div>
-                <p>Backbone ResNet50 COCO sebagai pembanding CNN berkapasitas besar — membuktikan arsitektur modern lebih ringan (SegFormer/LRASPP) justru unggul di dataset 92 frame.</p>
+                <p>Backbone ResNet50 sebagai pembanding CNN berkapasitas besar — membuktikan arsitektur modern lebih ringan (SegFormer/LRASPP) lebih cepat sekaligus lebih akurat pada 92 frame.</p>
               </div>
             </div>
             <button type="button" class="m-act-btn row-use-btn" data-use-model="dl_deeplab" aria-label="Aktifkan DeepLabV3-ResNet50">
@@ -497,16 +500,16 @@
           <div class="m-card-row">
             <span class="m-num mono">06.</span>
             <div class="m-main">
-              <h3>XGBoost V4 Tuned (ML Klasik 34 Fitur)</h3>
+              <h3>XGBoost V4 Tuned (ML Klasik + PCD · 34 Fitur)</h3>
               <div class="m-details">
                 <div class="m-chips">
                   <span>mIoU Test 0.801</span>
-                  <span>Dusk 0.740</span>
-                  <span>BEV MAE 2.92</span>
+                  <span>Senja 0.740</span>
+                  <span>BEV MAE 7.35</span>
                   <span>0.41 MB</span>
-                  <span>34 Fitur Warna+Tekstur</span>
+                  <span>34 Fitur PCD + Lokal</span>
                 </div>
-                <p>Pembanding Machine Learning tabular terbaik (Lab, HSV, Gradien, Tekstur lokal, &amp; koordinat ROI) dengan ukuran model ekstrem kecil 0.41 MB.</p>
+                <p>Pembanding Machine Learning tabular terbaik (gabungan sinyal PCD Dinda + fitur warna/tekstur lokal) dengan ukuran bobot ekstrem kecil 0.41 MB.</p>
               </div>
             </div>
             <button type="button" class="m-act-btn row-use-btn" data-use-model="xgb_v4" aria-label="Aktifkan XGBoost V4 Tuned">
@@ -520,16 +523,16 @@
           <div class="m-card-row">
             <span class="m-num mono">07.</span>
             <div class="m-main">
-              <h3>PCD Murni (Gray-World + Lab + Otsu + Canny)</h3>
+              <h3>PCD Murni Dinda (Gray-World + Lab + Otsu + Canny)</h3>
               <div class="m-details">
                 <div class="m-chips">
                   <span>mIoU Test 0.746</span>
-                  <span>Dusk 0.712</span>
+                  <span>Senja 0.801</span>
+                  <span>Pagi 0.712</span>
                   <span>BEV MAE 3.46</span>
                   <span>21 ms CPU</span>
-                  <span>Tanpa Bobot ML</span>
                 </div>
-                <p>Baseline Pengolahan Citra Digital murni tanpa pelatihan bobot — menjadi titik acuan langsung seberapa besar lompatan akurasi dari PCD ke ML dan Deep Learning.</p>
+                <p>Baseline Pengolahan Citra Digital murni tanpa pelatihan bobot — menjadi acuan jujur seberapa besar peningkatan dari PCD klasik ke ML dan Deep Learning pada split 26 frame uji yang sama.</p>
               </div>
             </div>
             <button type="button" class="m-act-btn row-use-btn" data-use-model="pcd" aria-label="Aktifkan PCD Murni">
@@ -557,12 +560,12 @@
               </tr>
             </thead>
             <tbody>
-              <tr data-model-id="dl_ensemble" class="is-active"><td>DL Ensemble (SegFormer + LRASPP)</td><td>DL · RAW RGB</td><td class="num mono">0.849</td><td class="num mono">0.871</td><td class="num mono">0.838</td><td class="num mono">0.837</td><td class="num mono">2.62</td><td class="num mono">302</td></tr>
-              <tr data-model-id="dl_pcd_dinda"><td>DL + PCD Dinda (SegFormer + LRASPP)</td><td>DL · PCD Dinda</td><td class="num mono">0.850</td><td class="num mono">0.870</td><td class="num mono">0.846</td><td class="num mono">0.819</td><td class="num mono">3.08</td><td class="num mono">493</td></tr>
+              <tr data-model-id="dl_pcd_dinda" class="is-active"><td>DL + PCD Dinda (SegFormer + LRASPP)</td><td>DL · PCD Dinda</td><td class="num mono">0.850</td><td class="num mono">0.870</td><td class="num mono">0.846</td><td class="num mono">0.819</td><td class="num mono">3.08</td><td class="num mono">493</td></tr>
+              <tr data-model-id="dl_ensemble"><td>DL Ensemble (SegFormer + LRASPP)</td><td>DL · RAW RGB</td><td class="num mono">0.849</td><td class="num mono">0.871</td><td class="num mono">0.838</td><td class="num mono">0.837</td><td class="num mono">2.62</td><td class="num mono">302</td></tr>
               <tr data-model-id="dl_segformer"><td>SegFormer-B0</td><td>DL · RAW ViT</td><td class="num mono">0.845</td><td class="num mono">0.851</td><td class="num mono">0.840</td><td class="num mono">0.834</td><td class="num mono">4.35</td><td class="num mono">286</td></tr>
               <tr data-model-id="dl_lraspp"><td>LRASPP-MobileNetV3</td><td>DL · RAW CNN</td><td class="num mono">0.840</td><td class="num mono">0.879</td><td class="num mono">0.808</td><td class="num mono">0.818</td><td class="num mono">2.69</td><td class="num mono">109</td></tr>
               <tr data-model-id="dl_deeplab"><td>DeepLabV3-ResNet50</td><td>DL · RAW CNN</td><td class="num mono">0.836</td><td class="num mono">0.864</td><td class="num mono">0.804</td><td class="num mono">0.836</td><td class="num mono">3.19</td><td class="num mono">2171</td></tr>
-              <tr data-model-id="xgb_v4"><td>XGBoost V4 Tuned</td><td>ML · RAW + PCD</td><td class="num mono">0.801</td><td class="num mono">0.812</td><td class="num mono">0.825</td><td class="num mono">0.740</td><td class="num mono">7.35</td><td class="num mono">1288</td></tr>
+              <tr data-model-id="xgb_v4"><td>XGBoost V4 Tuned</td><td>ML · PCD + Lokal</td><td class="num mono">0.801</td><td class="num mono">0.812</td><td class="num mono">0.825</td><td class="num mono">0.740</td><td class="num mono">7.35</td><td class="num mono">1288</td></tr>
               <tr data-model-id="pcd"><td>PCD Murni Dinda</td><td>PCD Klasik</td><td class="num mono">0.746</td><td class="num mono">0.745</td><td class="num mono">0.712</td><td class="num mono">0.801</td><td class="num mono">3.46</td><td class="num mono">21</td></tr>
             </tbody>
           </table>
@@ -584,7 +587,7 @@
             >
           </div>
           <div class="tilted-badges" aria-hidden="true">
-            <span class="t-badge dark r1">Stage 1 · mIoU 0.849</span>
+            <span class="t-badge dark r1">Stage 1 · mIoU 0.850</span>
             <span class="t-badge amber r2">Stage 2 · Road IoU 0.931</span>
             <span class="t-badge dark r3">BEV Homografi</span>
             <span class="t-badge amber r4">Video Asli Tanpa Crop</span>
