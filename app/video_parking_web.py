@@ -90,52 +90,80 @@ MP4_PRESETS = [
 MODELS_INFO = [
     {
         "id": "dl_pcd_dinda",
-        "group": "Model Utama — Deep Learning + PCD Dinda",
+        "group": "Deep Learning + PCD Dinda (512+TTA)",
         "inputTag": "PCD Dinda",
-        "name": "DL + PCD Dinda: SegFormer-B0 + LRASPP (Default)",
-        "desc": "mIoU 0.850 · Siang 0.870 · Pagi 0.846 · Senja 0.819 · BEV MAE 3.08 · Input PCD Dinda",
+        "name": "DL + PCD Dinda: SegFormer-B0 + LRASPP (Ensemble)",
+        "desc": "mIoU 0.8504 · Siang 0.8702 · Pagi 0.8463 · Senja 0.8187 · BEV MAE 3.08 · Input PCD Dinda",
+    },
+    {
+        "id": "dl_pcd_segformer",
+        "group": "Deep Learning + PCD Dinda (512+TTA)",
+        "inputTag": "PCD Dinda",
+        "name": "DL + PCD Dinda: SegFormer-B0",
+        "desc": "mIoU 0.8438 · Siang 0.8586 · Pagi 0.8435 · Senja 0.8154 · BEV MAE 3.31 · 14.2 MB",
+    },
+    {
+        "id": "dl_pcd_lraspp",
+        "group": "Deep Learning + PCD Dinda (512+TTA)",
+        "inputTag": "PCD Dinda",
+        "name": "DL + PCD Dinda: LRASPP-MobileNetV3",
+        "desc": "mIoU 0.8359 · Siang 0.8661 · Pagi 0.8198 · Senja 0.8042 · BEV MAE 3.00 · 12.5 MB",
     },
     {
         "id": "dl_ensemble",
         "group": "Deep Learning — RAW RGB (Tanpa PCD)",
         "inputTag": "RAW RGB",
-        "name": "DL Ensemble RAW: SegFormer-B0 + LRASPP",
-        "desc": "mIoU 0.849 · Senja 0.837 · BEV MAE 2.62 · RAW RGB · ~302 ms CPU",
+        "name": "DL Ensemble RAW: SegFormer-B0 + LRASPP (Pareto)",
+        "desc": "mIoU 0.8582 · Siang 0.8736 · Pagi 0.8467 · Senja 0.8451 · BEV MAE 2.62 · 414 ms CPU",
     },
     {
         "id": "dl_segformer",
         "group": "Deep Learning — RAW RGB (Tanpa PCD)",
         "inputTag": "RAW RGB",
         "name": "DL RAW: SegFormer-B0 (Vision Transformer)",
-        "desc": "mIoU 0.845 · Senja 0.834 · BEV MAE 4.35 · 14.9 MB · 286 ms CPU",
+        "desc": "mIoU 0.8598 · Siang 0.8647 · Pagi 0.8539 · Senja 0.8571 · BEV MAE 3.42 · 14.9 MB",
     },
     {
         "id": "dl_lraspp",
         "group": "Deep Learning — RAW RGB (Tanpa PCD)",
         "inputTag": "RAW RGB",
         "name": "DL RAW: LRASPP-MobileNetV3 (Ringan)",
-        "desc": "mIoU 0.840 · Senja 0.818 · BEV MAE 2.69 · 13.1 MB · 109 ms CPU",
+        "desc": "mIoU 0.8423 · Siang 0.8767 · Pagi 0.8248 · Senja 0.8052 · BEV MAE 2.15 · 122 ms CPU",
     },
     {
         "id": "dl_deeplab",
         "group": "Deep Learning — RAW RGB (Tanpa PCD)",
         "inputTag": "RAW RGB",
         "name": "DL RAW: DeepLabV3-ResNet50 (ASPP)",
-        "desc": "mIoU 0.836 · Senja 0.836 · BEV MAE 3.19 · 158.9 MB · 2171 ms CPU",
+        "desc": "mIoU 0.8361 · Siang 0.8637 · Pagi 0.8038 · Senja 0.8356 · BEV MAE 3.19 · 158.9 MB",
     },
     {
         "id": "xgb_v4",
         "group": "ML Klasik & Baseline PCD (Input PCD Dinda)",
-        "inputTag": "PCD + Lokal",
-        "name": "XGBoost V4 Tuned (ML Klasik 34 Fitur)",
-        "desc": "mIoU 0.801 · Senja 0.740 · BEV MAE 7.35 · 0.41 MB · Pembanding ML Terbaik",
+        "inputTag": "RAW + PCD",
+        "name": "XGBoost V4 Tuned (ML Klasik 34 Fitur Fused)",
+        "desc": "mIoU 0.8007 · Siang 0.8116 · Pagi 0.8252 · Senja 0.7398 · BEV MAE 7.35 · 0.41 MB",
+    },
+    {
+        "id": "xgb",
+        "group": "ML Klasik & Baseline PCD (Input PCD Dinda)",
+        "inputTag": "PCD Dinda",
+        "name": "XGBoost V1 (ML Klasik 26 Fitur PCD)",
+        "desc": "mIoU 0.7906 · Siang 0.8154 · Pagi 0.8179 · Senja 0.7027 · BEV MAE 4.35 · 1.0 MB",
+    },
+    {
+        "id": "rf",
+        "group": "ML Klasik & Baseline PCD (Input PCD Dinda)",
+        "inputTag": "PCD Dinda",
+        "name": "Random Forest V1 (ML Klasik 26 Fitur PCD)",
+        "desc": "mIoU 0.7820 · Siang 0.8070 · Pagi 0.8207 · Senja 0.6779 · BEV MAE 3.65 · 225 MB",
     },
     {
         "id": "pcd",
         "group": "ML Klasik & Baseline PCD (Input PCD Dinda)",
         "inputTag": "PCD Klasik",
         "name": "PCD Murni Dinda (Baseline Tanpa ML)",
-        "desc": "mIoU 0.746 · Senja 0.801 · Pagi 0.712 · BEV MAE 3.46 · 21 ms CPU",
+        "desc": "mIoU 0.7458 · Siang 0.7446 · Pagi 0.7116 · Senja 0.8008 · BEV MAE 3.46 · 21 ms CPU",
     },
 ]
 
@@ -784,6 +812,13 @@ def run_stage1_segmentation(source_id: str, frame_idx: int, model_id: str) -> di
             p_seg, _ = predict_dl_prob_map("dl_pcd_segformer", pcd_bgr, tta_flip=True)
             prob = 0.35 * p_lra + 0.65 * p_seg
             mask = np.where(roi_bool, (prob >= 0.60).astype(np.uint8), IGNORE).astype(np.uint8)
+
+        elif model_id in ("dl_pcd_segformer", "dl_pcd_lraspp"):
+            pcd_cfg, _, _, lab_ref = load_pcd_resources()
+            _, hsv = P.run_pcd(img, roi_u8, pcd_cfg, lab_ref)
+            pcd_bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+            prob, thr = predict_dl_prob_map(model_id, pcd_bgr, tta_flip=True)
+            mask = np.where(roi_bool, (prob >= thr).astype(np.uint8), IGNORE).astype(np.uint8)
 
         elif model_id in ("dl_lraspp", "dl_segformer", "dl_deeplab"):
             prob, thr = predict_dl_prob_map(model_id, img, tta_flip=True)
@@ -1748,8 +1783,20 @@ class ParkingVideoHandler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         return  # Keep terminal clean
 
+    def send_cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Filename, X-Roi-Id, ngrok-skip-browser-warning")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_cors_headers()
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.end_headers()
+
     def send_bytes(self, body: bytes, content_type: str, status: int = 200):
         self.send_response(status)
+        self.send_cors_headers()
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")

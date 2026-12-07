@@ -38,7 +38,7 @@ SHOWCASE_SOURCES = {
 }
 
 ALL_FRAMES_MODELS = ["dl_pcd_dinda", "dl_ensemble", "dl_segformer", "dl_lraspp", "pcd"]
-SHOWCASE_FULL_MODELS = ["xgb_v4", "dl_deeplab"]
+SHOWCASE_FULL_MODELS = ["xgb_v4", "dl_deeplab", "dl_pcd_segformer", "dl_pcd_lraspp", "xgb", "rf"]
 SNAPSHOT_MODELS: list[str] = []
 
 

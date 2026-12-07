@@ -745,6 +745,16 @@ body {
   border-radius: 999px;
 }
 
+.model-bar-top {
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+}
+
+.model-count-badge {
+  background: var(--espresso);
+  color: var(--amber);
+}
+
 .source-bar-select {
   flex: 1;
   min-width: 240px;

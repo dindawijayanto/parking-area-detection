@@ -11,9 +11,31 @@ const state = {
   abortCtrl: null,
   staticMode: false,
   staticManifest: null,
+  apiBase: "",
+  liveApiOnline: false,
 };
 
 const el = (id) => document.getElementById(id);
+
+function apiHeaders(extra = {}) {
+  const h = { ...extra };
+  if (state.apiBase) {
+    h["ngrok-skip-browser-warning"] = "true";
+  }
+  return h;
+}
+
+function isDefaultLayerConfig() {
+  return (
+    el("chk-free").checked &&
+    el("chk-road").checked &&
+    el("chk-lines").checked &&
+    el("chk-motor").checked &&
+    el("chk-roi").checked &&
+    el("chk-badges").checked &&
+    Number(el("opacity-range").value) === 48
+  );
+}
 
 function currentSource() {
   return state.sources.find((s) => s.id === state.sourceId) || null;
@@ -33,7 +55,7 @@ function buildQuery(frameIdx) {
     badges: el("chk-badges").checked ? "1" : "0",
     opacity: String(Number(el("opacity-range").value) / 100),
   });
-  return `/api/predict?${params.toString()}`;
+  return `${state.apiBase}/api/predict?${params.toString()}`;
 }
 
 function showError(msg) {
@@ -143,37 +165,53 @@ function resolveStaticFrame(sourceId, modelId, frameIdx) {
   return null;
 }
 
+function renderStaticHit(hit) {
+  const r = hit.rec;
+  const sepRoad = el("chk-road").checked;
+  const imgPath = state.viewMode === "original" ? r.origImg : r.overlayImg;
+  const bevPath = sepRoad ? r.bevImg : (r.bevRawImg || r.bevImg);
+  renderFrameData(hit.usedIdx, {
+    image: imgPath,
+    bevImage: bevPath,
+    freeSpaces: sepRoad ? r.freeSpaces : r.freeSpacesRaw,
+    motorCount: r.motorCount,
+    occupiedPercent: sepRoad ? r.occupiedPercent : r.occupiedPercentRaw,
+    roadPercent: sepRoad ? r.roadPercent : 0.0,
+    whiteLineCount: r.whiteLineCount,
+    floorEquiv: sepRoad ? r.floorEquiv : r.floorEquivRaw,
+    roiEquiv: sepRoad ? r.roiEquiv : r.roiEquivRaw,
+    latencyMs: r.latencyMs,
+    gtFreeSpaces: r.gtFreeSpaces,
+    liveMiou: r.liveMiou,
+    frameLabel: r.frameLabel,
+    stage2Model: r.stage2Model,
+    temporalFrames: r.temporalFrames,
+  }, hit.notice);
+}
+
 async function fetchFrame(frameIdx) {
   if (!state.sourceId) return;
 
-  if (state.staticMode) {
+  const isUpload = state.sourceId.startsWith("upload:");
+  const framesMap = (state.staticManifest && state.staticManifest.frames) || {};
+  const exactKey = `${state.sourceId}|${state.modelId}|${frameIdx}`;
+
+  // Hybrid fast-path: if exact pre-rendered frame exists on CDN and controls are default, render instantly (<30ms)
+  if (!isUpload && state.staticManifest && framesMap[exactKey] && (!state.liveApiOnline || isDefaultLayerConfig())) {
+    showError(null);
+    renderStaticHit({ rec: framesMap[exactKey], notice: null, usedIdx: frameIdx });
+    return;
+  }
+
+  // Pure static mode (no live backend available)
+  if (state.staticMode && !state.liveApiOnline) {
     showError(null);
     const hit = resolveStaticFrame(state.sourceId, state.modelId, frameIdx);
     if (!hit) {
       showError("Frame belum tersedia di bundel statis.");
       return;
     }
-    const r = hit.rec;
-    const sepRoad = el("chk-road").checked;
-    const imgPath = state.viewMode === "original" ? r.origImg : r.overlayImg;
-    const bevPath = sepRoad ? r.bevImg : (r.bevRawImg || r.bevImg);
-    renderFrameData(hit.usedIdx, {
-      image: imgPath,
-      bevImage: bevPath,
-      freeSpaces: sepRoad ? r.freeSpaces : r.freeSpacesRaw,
-      motorCount: r.motorCount,
-      occupiedPercent: sepRoad ? r.occupiedPercent : r.occupiedPercentRaw,
-      roadPercent: sepRoad ? r.roadPercent : 0.0,
-      whiteLineCount: r.whiteLineCount,
-      floorEquiv: sepRoad ? r.floorEquiv : r.floorEquivRaw,
-      roiEquiv: sepRoad ? r.roiEquiv : r.roiEquivRaw,
-      latencyMs: r.latencyMs,
-      gtFreeSpaces: r.gtFreeSpaces,
-      liveMiou: r.liveMiou,
-      frameLabel: r.frameLabel,
-      stage2Model: r.stage2Model,
-      temporalFrames: r.temporalFrames,
-    }, hit.notice);
+    renderStaticHit(hit);
     return;
   }
 
@@ -184,12 +222,19 @@ async function fetchFrame(frameIdx) {
   showError(null);
   setLoading(true);
   try {
-    const resp = await fetch(buildQuery(frameIdx), { signal });
+    const resp = await fetch(buildQuery(frameIdx), { signal, headers: apiHeaders() });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || "Gagal memproses frame.");
     renderFrameData(frameIdx, data);
   } catch (err) {
     if (err.name === "AbortError") return;
+    if (!isUpload && state.staticManifest) {
+      const hit = resolveStaticFrame(state.sourceId, state.modelId, frameIdx);
+      if (hit) {
+        renderStaticHit(hit);
+        return;
+      }
+    }
     showError(err.message);
     stopPlay();
   } finally {
@@ -200,7 +245,15 @@ async function fetchFrame(frameIdx) {
 function prefetchNext() {
   if (!state.sourceId || state.frameCount <= 1) return;
   const nextIdx = (state.frameIdx + 1) % state.frameCount;
-  if (state.staticMode) {
+  const isUpload = state.sourceId.startsWith("upload:");
+  const framesMap = (state.staticManifest && state.staticManifest.frames) || {};
+  const exactKey = `${state.sourceId}|${state.modelId}|${nextIdx}`;
+  if (!isUpload && framesMap[exactKey] && (!state.liveApiOnline || isDefaultLayerConfig())) {
+    const img = new Image();
+    img.src = state.viewMode === "original" ? framesMap[exactKey].origImg : framesMap[exactKey].overlayImg;
+    return;
+  }
+  if (state.staticMode && !state.liveApiOnline) {
     const hit = resolveStaticFrame(state.sourceId, state.modelId, nextIdx);
     if (hit) {
       const img = new Image();
@@ -208,7 +261,7 @@ function prefetchNext() {
     }
     return;
   }
-  fetch(buildQuery(nextIdx)).catch(() => {});
+  fetch(buildQuery(nextIdx), { headers: apiHeaders() }).catch(() => {});
 }
 
 function setPlayButtonState(playing) {
@@ -286,8 +339,11 @@ function selectSource(sourceId) {
 
 function selectModel(modelId) {
   state.modelId = modelId;
-  if (el("model-select").value !== modelId) {
+  if (el("model-select") && el("model-select").value !== modelId) {
     el("model-select").value = modelId;
+  }
+  if (el("model-bar-select") && el("model-bar-select").value !== modelId) {
+    el("model-bar-select").value = modelId;
   }
   updateModelDesc();
   syncBenchmarkHighlight();
@@ -359,13 +415,19 @@ function populateCatalog(catalog, keepSourceId = null) {
   }
 
   const modSel = el("model-select");
-  if (!modSel.options.length) {
-    const byGroup = new Map();
-    for (const m of catalog.models) {
-      const grp = m.group || "Model Deteksi";
-      if (!byGroup.has(grp)) byGroup.set(grp, []);
-      byGroup.get(grp).push(m);
-    }
+  const modBarSel = el("model-bar-select");
+  const byGroup = new Map();
+  for (const m of catalog.models) {
+    const grp = m.group || "Model Deteksi";
+    if (!byGroup.has(grp)) byGroup.set(grp, []);
+    byGroup.get(grp).push(m);
+  }
+  if (!catalog.models.some((m) => m.id === state.modelId) && catalog.models.length) {
+    state.modelId = catalog.models[0].id;
+  }
+  for (const targetMod of [modSel, modBarSel]) {
+    if (!targetMod) continue;
+    targetMod.innerHTML = "";
     for (const [grpLabel, items] of byGroup.entries()) {
       const og = document.createElement("optgroup");
       og.label = grpLabel;
@@ -375,13 +437,12 @@ function populateCatalog(catalog, keepSourceId = null) {
         opt.textContent = m.name;
         og.appendChild(opt);
       }
-      modSel.appendChild(og);
+      targetMod.appendChild(og);
     }
-    if (!catalog.models.some((m) => m.id === state.modelId) && catalog.models.length) {
-      state.modelId = catalog.models[0].id;
-    }
-    modSel.value = state.modelId;
+    targetMod.value = state.modelId;
   }
+  const modCountBadge = el("model-count-badge");
+  if (modCountBadge) modCountBadge.textContent = `${catalog.models.length} Model`;
   updateModelDesc();
   syncBenchmarkHighlight();
 
@@ -418,8 +479,8 @@ function updateModelDesc() {
 
 async function uploadFile(file) {
   if (!file) return;
-  if (state.staticMode) {
-    showError("Upload video/foto baru membutuhkan server Python + PyTorch lokal (`python app/video_parking_web.py`). Di mode Vercel statis, seluruh 14 rekaman & 7 model eksperimen sudah terpasang siap inspeksi.");
+  if (state.staticMode && !state.liveApiOnline) {
+    showError("Server backend live sedang offline. Nyalakan server lokal (`python app/video_parking_web.py`) atau VPS untuk mengunggah video/foto baru. Seluruh 14 rekaman & 11 model tetap siap dipakai.");
     return;
   }
   stopPlay();
@@ -427,18 +488,18 @@ async function uploadFile(file) {
   el("upload-label").textContent = `Mengunggah ${file.name}…`;
   showError(null);
   try {
-    const resp = await fetch("/api/upload", {
+    const resp = await fetch(`${state.apiBase}/api/upload`, {
       method: "POST",
-      headers: {
+      headers: apiHeaders({
         "Content-Type": "application/octet-stream",
         "X-Filename": encodeURIComponent(file.name),
         "X-Roi-Id": el("upload-roi").value,
-      },
+      }),
       body: file,
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || "Upload gagal.");
-    const catResp = await fetch("/api/catalog");
+    const catResp = await fetch(`${state.apiBase}/api/catalog`, { headers: apiHeaders() });
     const cat = await catResp.json();
     populateCatalog(cat, data.id);
     el("upload-label").textContent = `Berhasil: ${file.name} (${data.frameCount} frame)`;
@@ -455,6 +516,8 @@ function wireEvents() {
   const barSel = el("source-bar-select");
   if (barSel) barSel.addEventListener("change", (e) => selectSource(e.target.value));
   el("model-select").addEventListener("change", (e) => selectModel(e.target.value));
+  const modBarSel = el("model-bar-select");
+  if (modBarSel) modBarSel.addEventListener("change", (e) => selectModel(e.target.value));
 
   for (const id of ["hero-open-asli", "nav-open-asli", "footer-open-asli"]) {
     const btn = el(id);
@@ -586,41 +649,103 @@ function wireEvents() {
   });
 }
 
-async function init() {
-  wireEvents();
+async function probeLiveBackend(baseUrl) {
+  if (!baseUrl) return null;
+  const clean = baseUrl.replace(/\/+$/, "");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4500);
   try {
-    const resp = await fetch("/api/catalog");
+    const resp = await fetch(`${clean}/api/catalog`, {
+      signal: ctrl.signal,
+      headers: { "ngrok-skip-browser-warning": "true" },
+    });
     const ct = resp.headers.get("content-type") || "";
     if (resp.ok && ct.includes("application/json")) {
       const catalog = await resp.json();
+      if (catalog && Array.isArray(catalog.models) && catalog.models.length > 0) {
+        return { base: clean, catalog };
+      }
+    }
+  } catch (err) {
+    console.debug("Probe live backend gagal:", clean, err.message);
+  } finally {
+    clearTimeout(timer);
+  }
+  return null;
+}
+
+async function init() {
+  wireEvents();
+  try {
+    const resp = await fetch("/api/catalog", {
+      headers: { "ngrok-skip-browser-warning": "true" },
+    });
+    const ct = resp.headers.get("content-type") || "";
+    if (resp.ok && ct.includes("application/json")) {
+      const catalog = await resp.json();
+      state.apiBase = "";
+      state.liveApiOnline = true;
+      state.staticMode = false;
+      const lbl = el("upload-label");
+      if (lbl) lbl.textContent = `Pilih atau seret file MP4 / JPG (Live · ${catalog.models.length} Model)`;
       populateCatalog(catalog);
       return;
     }
   } catch (apiErr) {
-    console.debug("Backend /api/catalog tidak tersedia, beralih ke mode statis:", apiErr.message);
+    console.debug("Backend same-origin /api/catalog tidak tersedia:", apiErr.message);
   }
 
   try {
-    const [catResp, manResp] = await Promise.all([
+    const urlApi = new URLSearchParams(window.location.search).get("api") || "";
+    const [catResp, manResp, cfgResp] = await Promise.all([
       fetch("./static_data/catalog.json"),
       fetch("./static_data/manifest.json"),
+      fetch("./static_data/api_config.json?ts=" + Date.now()).catch(() => null),
     ]);
     if (!catResp.ok || !manResp.ok) {
       throw new Error("API lokal maupun bundel statis tidak ditemukan.");
     }
-    const catalog = await catResp.json();
+    const staticCatalog = await catResp.json();
     state.staticManifest = await manResp.json();
+
+    let remoteBase = urlApi.trim();
+    if (!remoteBase && cfgResp && cfgResp.ok) {
+      try {
+        const cfg = await cfgResp.json();
+        if (cfg && typeof cfg.liveApiBase === "string") {
+          remoteBase = cfg.liveApiBase.trim();
+        }
+      } catch (_) {}
+    }
+
+    const liveHit = remoteBase ? await probeLiveBackend(remoteBase) : null;
+    if (liveHit) {
+      state.apiBase = liveHit.base;
+      state.liveApiOnline = true;
+      state.staticMode = false;
+      document.body.classList.remove("is-static-mode");
+      const note = el("static-ctrl-note");
+      if (note) note.hidden = true;
+      const inp = el("upload-input");
+      if (inp) inp.disabled = false;
+      const lbl = el("upload-label");
+      if (lbl) lbl.textContent = `Pilih atau seret file MP4 / JPG (Live Backend · ${liveHit.catalog.models.length} Model)`;
+      populateCatalog(liveHit.catalog);
+      return;
+    }
+
     state.staticMode = true;
+    state.liveApiOnline = false;
     document.body.classList.add("is-static-mode");
 
     const note = el("static-ctrl-note");
     if (note) note.hidden = false;
     const lbl = el("upload-label");
-    if (lbl) lbl.textContent = "Mode Statis Vercel · 14 video & 7 model siap uji";
+    if (lbl) lbl.textContent = `Mode Statis · ${staticCatalog.sources.length} video & ${staticCatalog.models.length} model siap uji (backend upload offline)`;
     const inp = el("upload-input");
     if (inp) inp.disabled = true;
 
-    populateCatalog(catalog);
+    populateCatalog(staticCatalog);
   } catch (err) {
     showError("Gagal memuat katalog video: " + err.message);
   }
